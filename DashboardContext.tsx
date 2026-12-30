@@ -70,7 +70,7 @@ function mapTenant(t: any): Tenant {
 function mapInvoice(i: any, tenantLookup: Record<string, any>): Invoice {
   const t = tenantLookup[i.tenantId];
   const totalAmount = Number(i.amount) || 0;
-  const vatRate = Number(i.vatRate) || 10;
+  const vatRate = Number(i.vatRate) || 5.5;
   const subtotal = i.subtotal ? Number(i.subtotal) : parseFloat((totalAmount / (1 + vatRate / 100)).toFixed(2));
   const vatAmount = i.vatAmount ? Number(i.vatAmount) : parseFloat((totalAmount - subtotal).toFixed(2));
 

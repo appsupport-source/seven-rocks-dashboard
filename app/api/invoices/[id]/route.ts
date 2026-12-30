@@ -102,7 +102,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
       if (targetTenant) {
         const rent = Number(targetTenant.rentAmount) || getDefaultMonthlyRentForPropertyType(targetTenant.propertyType);
-        const vat = Math.round(rent * 0.10 * 100) / 100;
+        const vat = Math.round(rent * 0.055 * 100) / 100;
         const total = rent + vat;
 
         const inserted = await db.insert(invoices).values({
@@ -119,7 +119,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
           adminFee: '0',
           depositAmount: '0',
           subtotal: String(rent),
-          vatRate: '10',
+          vatRate: '5.5',
           vatAmount: String(vat),
           paymentMethod: data.paymentMethod || null,
           paymentDate: currentTenant ? null : (data.paymentDate || null),

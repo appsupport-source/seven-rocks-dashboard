@@ -231,7 +231,7 @@ export async function POST(req: Request) {
     let vatAmountNum =
       data.vatAmount !== undefined && data.vatAmount !== null ? parseMonetary(data.vatAmount, 0) : 0;
     let vatRateNum =
-      data.vatRate !== undefined && data.vatRate !== null ? parseMonetary(data.vatRate, 0) : 10;
+      data.vatRate !== undefined && data.vatRate !== null ? parseMonetary(data.vatRate, 0) : 5.5;
 
     if (vatRateNum === 0 && vatAmountNum > 0 && subtotalNum > 0) {
       vatRateNum = Number(((vatAmountNum / subtotalNum) * 100).toFixed(1));

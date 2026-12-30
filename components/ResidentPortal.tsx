@@ -668,7 +668,7 @@ export default function ResidentPortal({
       );
       if (!alreadyExists) {
         const rent = Number(tenant.monthlyRent) || 1200;
-        const vat = Math.round(rent * 0.10 * 100) / 100;
+        const vat = Math.round(rent * 0.055 * 100) / 100;
         list.unshift({
           id: invId,
           tenantId: tenant.id,
@@ -683,7 +683,7 @@ export default function ResidentPortal({
           adminFee: 0,
           depositAmount: 0,
           subtotal: rent,
-          vatRate: 10,
+          vatRate: 5.5,
           vatAmount: vat,
           totalAmount: rent + vat,
           status: 'Pending',
@@ -710,7 +710,7 @@ export default function ResidentPortal({
         );
         if (!alreadyExists) {
           const rent = Number(tenant.monthlyRent) || 1200;
-          const vat = Math.round(rent * 0.10 * 100) / 100;
+          const vat = Math.round(rent * 0.055 * 100) / 100;
           list.unshift({
             id: invId,
             tenantId: tenant.id,
@@ -725,7 +725,7 @@ export default function ResidentPortal({
             adminFee: 0,
             depositAmount: 0,
             subtotal: rent,
-            vatRate: 10,
+            vatRate: 5.5,
             vatAmount: vat,
             totalAmount: rent + vat,
             status: 'Pending',
@@ -2669,7 +2669,7 @@ export default function ResidentPortal({
                   <h4 className="text-2xl font-serif font-bold text-natural-dark-olive">
                     €{totalOutstanding.toLocaleString('en-IE', { minimumFractionDigits: 2 })}
                   </h4>
-                  <p className="text-[10px] text-brand-secondary">Itemized under reduced 10% residential rental VAT compliance tier.</p>
+                  <p className="text-[10px] text-brand-secondary">Itemized under reduced 5.5% residential rental VAT compliance tier.</p>
                 </div>
 
                 <div className="text-xs text-brand-secondary font-semibold flex items-center gap-2 z-10">
@@ -2687,7 +2687,7 @@ export default function ResidentPortal({
                   <span>Rent Invoices Ledger</span>
                   <HelpTooltip
                     title="Invoices & Front Desk Settlement"
-                    description="Review itemized statements with 10% residential VAT, preview/print PDF invoices, or request reception settlement by Cash, Card, or Bank."
+                    description="Review itemized statements with 5.5% residential VAT, preview/print PDF invoices, or request reception settlement by Cash, Card, or Bank."
                     docId="resident-invoices"
                     context="resident"
                   />
@@ -2708,7 +2708,7 @@ export default function ResidentPortal({
                         <th className="pb-2">Issue Date</th>
                         <th className="pb-2">Due Date</th>
                         <th className="pb-2">Rent / Deposit Summary</th>
-                        <th className="pb-2 font-mono">Tax VAT (10%)</th>
+                        <th className="pb-2 font-mono">Tax VAT (5.5%)</th>
                         <th className="pb-2 font-mono">Total (Incl. VAT)</th>
                         <th className="pb-2">Payment Info</th>
                         <th className="pb-2 text-right">Action</th>
@@ -3364,12 +3364,13 @@ export default function ResidentPortal({
 
                       if (viewingInvoice.rentAmount > 0) {
                         const net = viewingInvoice.rentAmount;
-                        const vat = net * 0.10;
+                        const rate = viewingInvoice.vatRate ?? 5.5;
+                        const vat = Number((net * (rate / 100)).toFixed(2));
                         rows.push({
                           pos: pos++,
                           desc: 'Monthly Accommodation Rent',
                           net: net,
-                          vatRate: '10%',
+                          vatRate: `${rate}%`,
                           vat: vat,
                           total: net + vat
                         });
@@ -3377,12 +3378,13 @@ export default function ResidentPortal({
 
                       if (viewingInvoice.extraPersonSurcharge > 0) {
                         const net = viewingInvoice.extraPersonSurcharge;
-                        const vat = net * 0.10;
+                        const rate = viewingInvoice.vatRate ?? 5.5;
+                        const vat = Number((net * (rate / 100)).toFixed(2));
                         rows.push({
                           pos: pos++,
                           desc: 'Second Occupant / Extra Person Surcharge',
                           net: net,
-                          vatRate: '10%',
+                          vatRate: `${rate}%`,
                           vat: vat,
                           total: net + vat
                         });
@@ -3427,7 +3429,7 @@ export default function ResidentPortal({
 
                       if (rows.length === 0) {
                         const total = viewingInvoice.totalAmount;
-                        const vatRate = viewingInvoice.vatRate || 10;
+                        const vatRate = viewingInvoice.vatRate || 5.5;
                         const net = viewingInvoice.subtotal || (total / (1 + vatRate / 100));
                         const vat = viewingInvoice.vatAmount || (total - net);
                         rows.push({
@@ -3460,11 +3462,11 @@ export default function ResidentPortal({
                 <div className="w-64 space-y-1.5 text-xs">
                   <div className="flex justify-between text-slate-600">
                     <span>Net Subtotal:</span>
-                    <span className="font-mono">€{(viewingInvoice.subtotal || viewingInvoice.totalAmount * 0.9).toFixed(2)}</span>
+                    <span className="font-mono">€{(viewingInvoice.subtotal || viewingInvoice.totalAmount / 1.055).toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-slate-600">
-                    <span>VAT ({viewingInvoice.vatRate || 10}%):</span>
-                    <span className="font-mono">€{(viewingInvoice.vatAmount || viewingInvoice.totalAmount * 0.1).toFixed(2)}</span>
+                    <span>VAT ({viewingInvoice.vatRate || 5.5}%):</span>
+                    <span className="font-mono">€{(viewingInvoice.vatAmount || (viewingInvoice.totalAmount - viewingInvoice.totalAmount / 1.055)).toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between border-t-2 border-slate-900 pt-2 text-sm font-bold text-slate-900">
                     <span>Total (Gross):</span>

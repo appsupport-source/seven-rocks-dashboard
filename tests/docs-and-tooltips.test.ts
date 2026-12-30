@@ -6,6 +6,7 @@ import {
   APP_DOC_IDS,
   getDocHref,
   getDocSectionById,
+  getVisibleDocSections,
 } from '../lib/appDocs.ts';
 
 function collectTsxFiles(dir: string): string[] {
@@ -39,7 +40,6 @@ describe('Application Usage Documentation & HelpTooltip Deep Links', () => {
     }
 
     const audiences = new Set(APP_DOC_SECTIONS.map((s) => s.audience));
-    expect(audiences.has('all')).toBe(true);
     expect(audiences.has('resident')).toBe(true);
     expect(audiences.has('staff')).toBe(true);
   });
@@ -52,23 +52,43 @@ describe('Application Usage Documentation & HelpTooltip Deep Links', () => {
     expect(getDocSectionById('nonexistent-id')).toBeUndefined();
   });
 
-  it('ensures every HelpTooltip docId used across app/ and components/ resolves to a real documentation section', () => {
+  it('excludes all staff operational sections from resident and public documentation contexts', () => {
+    const residentSections = getVisibleDocSections('resident');
+    const publicSections = getVisibleDocSections('public');
+    const staffSections = getVisibleDocSections('staff');
+
+    expect(residentSections.length).toBeGreaterThanOrEqual(6);
+    expect(publicSections).toEqual(residentSections);
+    expect(residentSections.every((s) => s.audience !== 'staff')).toBe(true);
+    expect(residentSections.some((s) => s.id === 'roles-and-access')).toBe(false);
+    expect(residentSections.some((s) => s.id.startsWith('staff-'))).toBe(false);
+
+    expect(staffSections.length).toBe(APP_DOC_SECTIONS.length);
+    expect(staffSections.some((s) => s.audience === 'staff')).toBe(true);
+  });
+
+  it('ensures every HelpTooltip docId used across app/ and components/ resolves to a real documentation section and never exposes staff docs to resident/public contexts', () => {
     const rootDir = path.resolve(process.cwd());
     const files = [
       ...collectTsxFiles(path.join(rootDir, 'components')),
       ...collectTsxFiles(path.join(rootDir, 'app')),
     ];
 
-    const discoveredDocIds: Array<{ file: string; docId: string }> = [];
-    const docIdRegex = /<HelpTooltip[\s\S]*?docId=["']([^"']+)["']/g;
+    const discoveredDocIds: Array<{ file: string; docId: string; context?: string }> = [];
+    const tooltipRegex = /<HelpTooltip[\s\S]*?\/>/g;
 
     for (const file of files) {
       const content = fs.readFileSync(file, 'utf8');
       let match: RegExpExecArray | null;
-      while ((match = docIdRegex.exec(content)) !== null) {
+      while ((match = tooltipRegex.exec(content)) !== null) {
+        const block = match[0];
+        const docMatch = /docId=["']([^"']+)["']/.exec(block);
+        if (!docMatch) continue;
+        const ctxMatch = /context=["']([^"']+)["']/.exec(block);
         discoveredDocIds.push({
           file: path.relative(rootDir, file),
-          docId: match[1],
+          docId: docMatch[1],
+          context: ctxMatch?.[1],
         });
       }
     }
@@ -80,18 +100,37 @@ describe('Application Usage Documentation & HelpTooltip Deep Links', () => {
         APP_DOC_IDS.has(item.docId),
         `Unknown docId "${item.docId}" referenced in ${item.file}`
       ).toBe(true);
+
+      if (item.context === 'resident' || item.context === 'public') {
+        const section = getDocSectionById(item.docId);
+        expect(
+          section?.audience,
+          `Staff doc "${item.docId}" referenced in non-staff tooltip in ${item.file}`
+        ).not.toBe('staff');
+      }
     }
   });
 
-  it('ships standalone markdown documentation aligned with in-app sections', () => {
-    const mdPath = path.resolve(process.cwd(), 'docs', 'APP_USAGE_GUIDE.md');
-    expect(fs.existsSync(mdPath)).toBe(true);
-    const mdContent = fs.readFileSync(mdPath, 'utf8');
-    expect(mdContent).toContain('## 3. Resident Portal Guide');
-    expect(mdContent).toContain('## 4. Staff & Admin Dashboard Guide');
-    expect(mdContent).toContain('/dashboard/docs');
-    expect(mdContent).toContain('/docs');
-    expect(mdContent).toContain('/staff-login');
+  it('ships separated standalone markdown guides for residents and internal staff', () => {
+    const docsDir = path.resolve(process.cwd(), 'docs');
+    const indexPath = path.join(docsDir, 'APP_USAGE_GUIDE.md');
+    const residentPath = path.join(docsDir, 'RESIDENT_USAGE_GUIDE.md');
+    const staffPath = path.join(docsDir, 'STAFF_OPERATIONS_GUIDE.md');
+
+    expect(fs.existsSync(indexPath)).toBe(true);
+    expect(fs.existsSync(residentPath)).toBe(true);
+    expect(fs.existsSync(staffPath)).toBe(true);
+
+    const residentContent = fs.readFileSync(residentPath, 'utf8');
+    expect(residentContent).toContain('/docs');
+    expect(residentContent).not.toContain('/dashboard/docs');
+    expect(residentContent).not.toContain('/staff-login');
+    expect(residentContent).not.toContain('Staff & Admin Dashboard Guide');
+
+    const staffContent = fs.readFileSync(staffPath, 'utf8');
+    expect(staffContent).toContain('/dashboard/docs');
+    expect(staffContent).toContain('/staff-login');
+    expect(staffContent).toContain('Internal Staff & Operations Guide');
   });
 
   it('keeps resident login (/) and staff login (/staff-login) on separate dedicated pages', () => {

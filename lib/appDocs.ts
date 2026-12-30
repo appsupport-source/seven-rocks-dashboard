@@ -19,42 +19,37 @@ export interface AppDocSection {
 export const APP_DOC_SECTIONS: AppDocSection[] = [
   {
     id: 'getting-started-login',
-    audience: 'all',
+    audience: 'resident',
     category: 'Getting Started',
-    title: 'Portal Login, Registration & Password Recovery',
+    title: 'Resident Login, Registration & Password Recovery',
     shortSummary:
-      'Sign in as a resident or staff member, submit a new resident application, activate an invitation link, or recover a forgotten password.',
-    roles: ['Residents', 'Staff & Admins', 'New Applicants'],
-    locationLabel: 'Resident Login (/), Staff Login (/staff-login), Onboarding (/onboard), Password Reset (/reset-password)',
+      'Sign in to your Resident Portal, submit a new resident application, activate an invitation link, or recover a forgotten password.',
+    roles: ['Residents', 'New Applicants'],
+    locationLabel: 'Resident Login (/), Onboarding (/onboard), Password Reset (/reset-password)',
     residentHref: '/',
-    staffHref: '/staff-login',
     steps: [
-      'Residents sign in on the Resident Portal Login page (/) using email/password or "Continue with Google" to open /portal.',
-      'Staff and Admins sign in exclusively on the dedicated Staff Portal Login page (/staff-login) with their staff email and password to launch /dashboard.',
-      'New resident applicants without credentials click "New Resident? Sign Up & Apply Online" on / and can click "Sign up with Google (no password needed)" (or Continue with Google) to verify and pre-fill their Name and Email without setting a password, then complete the stay details.',
-      'Users who received an onboarding email link should open /onboard?token=... to set a password meeting the platform password policy.',
-      'If you forget your password, click "Forgot Password?" on either / or /staff-login, enter your registered email under "Password Recovery", and use the emailed reset link at /reset-password?token=....',
+      'Sign in on the Resident Portal Login page (/) using your registered email and password, or click "Continue with Google" to open /portal.',
+      'New applicants without credentials can click "New Resident? Sign Up & Apply Online" on / and optionally use "Sign up with Google (no password needed)" to pre-fill verified Name and Email, then complete the stay details.',
+      'If you received an onboarding email link, open /onboard?token=... to set a password meeting the platform password policy.',
+      'If you forget your password, click "Forgot Password?" on /, enter your registered email under "Password Recovery", and use the emailed reset link at /reset-password?token=....',
     ],
     notes: [
-      'Google OAuth2 is available exclusively for the Resident Portal (Sign-Up and returning Google resident sign-in); Staff and Admin accounts always sign in with email and password on /staff-login.',
-      'Visiting /dashboard/* without an active staff session redirects automatically to /staff-login.',
-      'If an account already has an active session in the browser, visiting / redirects residents to /portal and staff to /dashboard; visiting /staff-login while signed in as staff redirects to /dashboard.',
-      'Passwords must meet the complexity rules validated on both /onboard and /reset-password.',
+      'If you signed up with Google without setting a password, use "Continue with Google" on / to sign back in.',
+      'Passwords set on /onboard or /reset-password must meet all complexity requirements shown on screen.',
     ],
   },
   {
     id: 'roles-and-access',
-    audience: 'all',
+    audience: 'staff',
     category: 'Getting Started',
-    title: 'Account Roles & Department Permissions',
+    title: 'Internal Account Roles & Department Permissions',
     shortSummary:
-      'Understand how access differs across Resident, Limited Staff, Operations, Finance, Department Admin, and Super Admin accounts.',
-    roles: ['Super Admin', 'Operations', 'Finance', 'Admin', 'Staff', 'Resident'],
-    locationLabel: 'Enforced across /portal and /dashboard/*',
+      'Understand how access differs across Limited Staff, Operations, Finance, Department Admin, and Super Admin accounts.',
+    roles: ['Super Admin', 'Operations', 'Finance', 'Admin', 'Staff'],
+    locationLabel: 'Enforced across /dashboard/*',
     staffHref: '/dashboard',
-    residentHref: '/portal',
     steps: [
-      'Residents (role: tenant) only access /portal and see either the 4-Step Onboarding Journey (while Pending) or the full Resident Portal (once Checked-In).',
+      'Staff and Admins sign in on the dedicated Staff Portal Login page (/staff-login) with their team email and password (Google OAuth is disabled for staff accounts).',
       'Super Admins (super_admin) have unrestricted access to all dashboard sections including Billing & Invoices, Staff & Admins, and Settings & Policies.',
       'Operations accounts (operations or department operations) manage Residents, Notifications, Add-on Services, Housekeeping & Tickets, Staff Verification, Document Generator, Staff & Admins, and Settings—excluding Billing & Invoices unless Finance/Billing is also granted.',
       'Finance accounts (finance or finance/billing department) access Overview, Billing & Invoices, Document Generator, Staff Verification, and Staff & Admins.',
@@ -62,7 +57,8 @@ export const APP_DOC_SECTIONS: AppDocSection[] = [
       'Custom Admin accounts (admin) only access routes matching their assigned department permissions (e.g., tenants, notifications, addons, housekeeping/maintenance, billing/finance, operations).',
     ],
     notes: [
-      'All staff roles always retain access to the Overview Dashboard (/dashboard) and App Usage Documentation (/dashboard/docs).',
+      'Visiting /dashboard/* without an active staff session redirects automatically to /staff-login.',
+      'All staff roles always retain access to the Overview Dashboard (/dashboard) and internal App Usage Documentation (/dashboard/docs).',
       'Access controls are enforced server-side in middleware as well as hidden in the Sidebar navigation.',
     ],
   },
@@ -156,13 +152,13 @@ export const APP_DOC_SECTIONS: AppDocSection[] = [
     category: 'Resident Portal',
     title: 'Rent Invoices Ledger & Front Desk Settlement',
     shortSummary:
-      'Inspect monthly rent, VAT (10%), and service surcharges, print/view itemized PDF invoices, and request front desk settlement.',
+      'Inspect monthly rent, VAT (5.5%), and service surcharges, print/view itemized PDF invoices, and request front desk settlement.',
     roles: ['Checked-In Resident'],
     locationLabel: 'Resident Portal (/portal) -> Invoices Tab (when resident billing is enabled)',
     residentHref: '/portal',
     steps: [
       'Open the "Invoices" tab (visible when resident billing is active for your portal) to review "Total Surcharges Outstanding".',
-      'Browse the "Rent Invoices Ledger" for issue dates, due dates, itemized rent/deposit/service lines, 10% residential VAT, total due, and payment status.',
+      'Browse the "Rent Invoices Ledger" for issue dates, due dates, itemized rent/deposit/service lines, 5.5% residential VAT, total due, and payment status.',
       'Open any invoice row to view the full printable invoice summary and Seven Rocks bank details.',
       'To pay at reception by Cash, Card, or Bank verification, trigger a front desk settlement request; status changes to "Desk Payment Requested" until finance/front desk confirms payment.',
     ],
@@ -410,6 +406,13 @@ export const APP_DOC_IDS = new Set<string>(APP_DOC_SECTIONS.map((s) => s.id));
 export function getDocHref(id: DocSectionId, context: DocPortalContext = 'public'): string {
   const base = context === 'staff' ? '/dashboard/docs' : '/docs';
   return `${base}#${id}`;
+}
+
+export function getVisibleDocSections(context: DocPortalContext = 'public'): AppDocSection[] {
+  if (context === 'staff') {
+    return APP_DOC_SECTIONS;
+  }
+  return APP_DOC_SECTIONS.filter((section) => section.audience !== 'staff');
 }
 
 export function getDocSectionById(id: string): AppDocSection | undefined {

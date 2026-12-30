@@ -45,11 +45,11 @@ export default function PublicDocsPage() {
             <div className="min-w-0">
               <div className="flex items-center space-x-2">
                 <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-brand-dark font-serif truncate">
-                  Seven Rocks Help &amp; Documentation
+                  Seven Rocks Resident Help &amp; Documentation
                 </h1>
               </div>
               <p className="text-[10px] text-brand-stone font-semibold uppercase tracking-widest truncate">
-                Resident &amp; Operations Usage Manual
+                Resident Portal Usage Manual
               </p>
             </div>
           </div>
@@ -61,7 +61,7 @@ export default function PublicDocsPage() {
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-surface hover:bg-[#E5E0D8] border border-brand-border text-brand-primary text-xs font-bold transition-colors"
               >
                 <LayoutDashboard className="h-3.5 w-3.5" />
-                <span>Open in Staff Shell</span>
+                <span>Open Internal Staff Docs</span>
               </Link>
             )}
             <Link
@@ -76,7 +76,7 @@ export default function PublicDocsPage() {
       </header>
 
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 flex-1">
-        <AppDocsView portalContext={userRole === 'tenant' ? 'resident' : isStaff ? 'staff' : 'public'} />
+        <AppDocsView portalContext={userRole === 'tenant' ? 'resident' : 'public'} />
       </main>
 
       <LegalFooter variant="light" />

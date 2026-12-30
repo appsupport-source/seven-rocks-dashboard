@@ -220,13 +220,13 @@ export default function DocumentGeneratorView({
     const baseRent = tenant
       ? (tenant.monthlyRent ?? getDefaultMonthlyRentForPropertyType(tenant.propertyType))
       : 1200;
-    const baseVat = Number((baseRent * 0.1).toFixed(2));
+    const baseVat = Number((baseRent * 0.055).toFixed(2));
     const items: InvoiceLineItem[] = [
       {
         id: 'item-1',
         description: 'Monthly Serviced Residence Fee',
         amount: baseRent.toFixed(2),
-        vatPercent: '10%',
+        vatPercent: '5.5%',
         vatAmount: baseVat.toFixed(2),
         extraTaxes: '0.00',
         total: (baseRent + baseVat).toFixed(2),
@@ -234,12 +234,12 @@ export default function DocumentGeneratorView({
     ];
     if (tenant?.hasExtraPerson) {
       const extraAmt = 100;
-      const extraVat = Number((extraAmt * 0.1).toFixed(2));
+      const extraVat = Number((extraAmt * 0.055).toFixed(2));
       items.push({
         id: 'item-2',
         description: 'Co-occupant Extra Surcharge',
         amount: extraAmt.toFixed(2),
-        vatPercent: '10%',
+        vatPercent: '5.5%',
         vatAmount: extraVat.toFixed(2),
         extraTaxes: '0.00',
         total: (extraAmt + extraVat).toFixed(2),
@@ -426,7 +426,7 @@ export default function DocumentGeneratorView({
         id: `item-${Date.now()}`,
         description: '',
         amount: '',
-        vatPercent: '10%',
+        vatPercent: '5.5%',
         vatAmount: '',
         extraTaxes: '0.00',
         total: ''
@@ -1513,7 +1513,7 @@ export default function DocumentGeneratorView({
                               type="text"
                               value={item.vatPercent}
                               onChange={(e) => handleUpdateLineItem(item.id, 'vatPercent', e.target.value)}
-                              placeholder="10%"
+                              placeholder="5.5%"
                               className="w-full bg-white border border-brand-border rounded-lg p-1.5 font-mono text-xs text-brand-dark focus:outline-none"
                             />
                           </div>

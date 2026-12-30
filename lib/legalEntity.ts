@@ -17,7 +17,7 @@ export const LEGAL_ENTITY = {
   country: 'Austria',
   fullAddress: 'Laaer Berg Straße 47A, 1100 Wien, Austria',
   uidNr: 'ATU83575105',
-  firmenbuchnummer: '[TO BE INSERTED: Firmenbuchnummer / Commercial Register No.]',
+  firmenbuchnummer: 'FN683228y',
   firmenbuchgericht: '[TO BE INSERTED: Handelsgericht Wien]',
   businessPurpose: 'Furnished Residential Co-Living & Serviced Apartment Operations',
   chamberMembership: '[TO BE INSERTED: Wirtschaftskammer Wien (WKO) / Trade Authority]',

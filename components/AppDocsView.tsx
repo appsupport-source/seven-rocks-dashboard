@@ -17,9 +17,9 @@ import {
   X,
 } from 'lucide-react';
 import {
-  APP_DOC_SECTIONS,
   AppDocSection,
   DocPortalContext,
+  getVisibleDocSections,
 } from '../lib/appDocs';
 
 interface AppDocsViewProps {
@@ -27,10 +27,16 @@ interface AppDocsViewProps {
 }
 
 export default function AppDocsView({ portalContext }: AppDocsViewProps) {
+  const isStaffContext = portalContext === 'staff';
   const [audienceFilter, setAudienceFilter] = useState<'all' | 'resident' | 'staff'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const visibleSections = useMemo(
+    () => getVisibleDocSections(portalContext),
+    [portalContext]
+  );
 
   const jumpToSection = (sectionId: string, resetFilters = false) => {
     if (resetFilters) {
@@ -64,8 +70,9 @@ export default function AppDocsView({ portalContext }: AppDocsViewProps) {
 
   const filteredSections = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return APP_DOC_SECTIONS.filter((section) => {
+    return visibleSections.filter((section) => {
       const matchesAudience =
+        !isStaffContext ||
         audienceFilter === 'all' ||
         section.audience === audienceFilter ||
         section.audience === 'all';
@@ -82,7 +89,7 @@ export default function AppDocsView({ portalContext }: AppDocsViewProps) {
         section.notes.some((note) => note.toLowerCase().includes(q))
       );
     });
-  }, [audienceFilter, searchQuery]);
+  }, [visibleSections, isStaffContext, audienceFilter, searchQuery]);
 
   const groupedByCategory = useMemo(() => {
     const map = new Map<string, AppDocSection[]>();
@@ -117,18 +124,22 @@ export default function AppDocsView({ portalContext }: AppDocsViewProps) {
           <div className="flex items-center space-x-2.5">
             <BookOpen className="h-6 w-6 text-emerald-300 shrink-0" />
             <h2 className="text-xl font-bold font-serif tracking-tight !text-white">
-              Seven Rocks Application Usage Guide
+              {isStaffContext ? 'Seven Rocks Staff & Operations Manual' : 'Seven Rocks Resident Usage Guide'}
             </h2>
           </div>
           <p className="text-xs text-[#E5E0D8]/85 leading-relaxed font-medium">
-            Step-by-step operating instructions, role permissions, onboarding workflows, and compliance rules for residents and staff. Click any help tooltip across the app to jump straight to its guide below.
+            {isStaffContext
+              ? 'Internal operating instructions, role permissions, resident verification workflows, billing procedures, and GDPR compliance rules for Seven Rocks staff.'
+              : 'Step-by-step guides for applying, onboarding, stay extensions, add-on services, housekeeping, support tickets, and GDPR controls.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <span className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-[#4A4A33] text-emerald-200 text-xs font-bold rounded-xl border border-white/10">
             <FileText className="h-3.5 w-3.5" />
-            <span>{APP_DOC_SECTIONS.length} Interactive Guides</span>
+            <span>
+              {visibleSections.length} {isStaffContext ? 'Internal & Resident Guides' : 'Resident Guides'}
+            </span>
           </span>
         </div>
       </div>
@@ -141,7 +152,11 @@ export default function AppDocsView({ portalContext }: AppDocsViewProps) {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search workflows, roles, invoices, GDPR, check-out..."
+            placeholder={
+              isStaffContext
+                ? 'Search workflows, roles, invoices, GDPR, check-out...'
+                : 'Search onboarding, stay extensions, add-ons, housekeeping, GDPR...'
+            }
             className="w-full pl-9 pr-8 py-2 bg-brand-surface border border-brand-border rounded-xl text-xs text-brand-dark focus:outline-none focus:border-brand-primary"
           />
           {searchQuery && (
@@ -156,31 +171,33 @@ export default function AppDocsView({ portalContext }: AppDocsViewProps) {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          {[
-            { id: 'all', label: 'All Guides', icon: Sparkles },
-            { id: 'resident', label: 'Resident Guide', icon: Users },
-            { id: 'staff', label: 'Staff & Admin Guide', icon: Shield },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = audienceFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setAudienceFilter(tab.id as 'all' | 'resident' | 'staff')}
-                className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer flex items-center space-x-1.5 ${
-                  active
-                    ? 'bg-brand-primary text-white shadow-xs'
-                    : 'bg-brand-surface text-brand-secondary hover:text-brand-dark border border-brand-border'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        {isStaffContext && (
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            {[
+              { id: 'all', label: 'All Guides', icon: Sparkles },
+              { id: 'staff', label: 'Staff & Admin Guide', icon: Shield },
+              { id: 'resident', label: 'Resident Guide', icon: Users },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = audienceFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setAudienceFilter(tab.id as 'all' | 'resident' | 'staff')}
+                  className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer flex items-center space-x-1.5 ${
+                    active
+                      ? 'bg-brand-primary text-white shadow-xs'
+                      : 'bg-brand-surface text-brand-secondary hover:text-brand-dark border border-brand-border'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Main Layout: Quick Navigation Sidebar + Content Sections */}

@@ -169,7 +169,7 @@ export async function GET() {
             adminFee: Number(i.adminFee) || 0,
             depositAmount: Number(i.depositAmount) || 0,
             subtotal: Number(i.subtotal) || 0,
-            vatRate: Number(i.vatRate) || 10,
+            vatRate: Number(i.vatRate) || 5.5,
             vatAmount: Number(i.vatAmount) || 0,
             totalAmount: Number(i.amount) || 0,
             status: i.status || 'Pending',
@@ -199,7 +199,7 @@ export async function GET() {
           );
           if (!alreadyExists) {
             const rent = Number(tenant.rentAmount) || 1200;
-            const vat = Math.round(rent * 0.10 * 100) / 100;
+            const vat = Math.round(rent * 0.055 * 100) / 100;
             mapped.unshift({
               id: invId,
               tenantId: tenant.id,
@@ -214,7 +214,7 @@ export async function GET() {
               adminFee: 0,
               depositAmount: 0,
               subtotal: rent,
-              vatRate: 10,
+              vatRate: 5.5,
               vatAmount: vat,
               totalAmount: rent + vat,
               status: 'Pending',
@@ -246,7 +246,7 @@ export async function GET() {
             );
             if (!alreadyExists) {
               const rent = Number(tenant.rentAmount) || 1200;
-              const vat = Math.round(rent * 0.10 * 100) / 100;
+              const vat = Math.round(rent * 0.055 * 100) / 100;
               mapped.unshift({
                 id: invId,
                 tenantId: tenant.id,
@@ -261,7 +261,7 @@ export async function GET() {
                 adminFee: 0,
                 depositAmount: 0,
                 subtotal: rent,
-                vatRate: 10,
+                vatRate: 5.5,
                 vatAmount: vat,
                 totalAmount: rent + vat,
                 status: 'Pending',

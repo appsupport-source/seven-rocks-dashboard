@@ -168,7 +168,7 @@ export default function BillingView({
   const [showUploadInvoiceModal, setShowUploadInvoiceModal] = useState(false);
   const [uploadInvoiceNumber, setUploadInvoiceNumber] = useState('');
   const [uploadPrice, setUploadPrice] = useState('');
-  const [uploadVatRate, setUploadVatRate] = useState<number>(10);
+  const [uploadVatRate, setUploadVatRate] = useState<number>(5.5);
   const [uploadTenantId, setUploadTenantId] = useState(tenants[0]?.id || '');
   const [uploadedFileName, setUploadedFileName] = useState('');
 
@@ -663,7 +663,7 @@ export default function BillingView({
     // Reset fields
     setUploadInvoiceNumber('');
     setUploadPrice('');
-    setUploadVatRate(10);
+    setUploadVatRate(5.5);
     setUploadedFileName('');
     setShowUploadInvoiceModal(false);
   };
@@ -2123,6 +2123,7 @@ export default function BillingView({
                     onChange={(e) => setUploadVatRate(Number(e.target.value))}
                     className="w-full bg-brand-surface border border-brand-border rounded-lg p-2.5 font-semibold font-mono text-brand-dark focus:ring-1 focus:ring-brand-primary focus:outline-none"
                   >
+                    <option value={5.5}>5.5%</option>
                     <option value={10}>10%</option>
                     <option value={20}>20%</option>
                     <option value={0}>0%</option>

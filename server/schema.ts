@@ -162,7 +162,7 @@ export const invoices = pgTable("invoices", {
   adminFee: numeric("admin_fee").default("0"),
   depositAmount: numeric("deposit_amount").default("0"),
   subtotal: numeric("subtotal"),
-  vatRate: numeric("vat_rate").default("10"),
+  vatRate: numeric("vat_rate").default("5.5"),
   vatAmount: numeric("vat_amount"),
   // Payment info
   paymentMethod: text("payment_method"),
